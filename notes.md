@@ -1,0 +1,36 @@
+- Change Decision — 25 December 2026
+  - Remove the Orchestrator Agent from Phase 2.
+  - Replace its responsibilities with code-based workflow states and rules.
+  - Agents handle specialist work. Code manages version locking, Gate G checks, failure routing, and workflow transitions.
+- Stage 3.1 — BDD Design and Scenarios
+  - Architect Agent: Define business rules and draft API/UI designs.
+  - Developer Agent: Review the API, create mocks, and prepare the test runner.
+  - QA Agent: Review acceptance criteria, write Gherkin scenarios, and connect test steps.
+- Stage 3.2 — Non-Functional Requirements
+  - AppSec Agent: Define access-control and data-protection requirements.
+  - QA Agent: Define performance targets and test-coverage expectations.
+  - Architect Agent: Consolidate NFRs and select the technical approach.
+- Stage 3.3 — NFR Design
+  - Architect Agent: Define error-handling patterns, frontend states, and test configuration.
+- LOCK — Code-Based
+  - No agent is called.
+  - Code checks the API contract, acceptance criteria, NFRs, and runnable scenarios, then locks the approved versions.
+- Stage 3.5a — Full-Stack Development
+  - Developer Agent: Build the backend, frontend, and unit tests; run each scenario, fix failures, refactor, and rerun regression tests.
+- Stage 3.5b — Parallel Testing
+  - QA Agent: Prepare integration and regression tests using the locked expectations.
+  - AppSec Agent: Add access-control test scenarios.
+- Stage 3.6 — Build, Integration, and Quality Checks
+  - QA Agent: Disable mocks, integrate the frontend, backend, and database, then build and run all tests.
+  - AppSec Agent: Run SAST, SCA, and access-control checks.
+- Gate G — Code-Based
+  - No agent is called.
+  - Code checks that QA and AppSec reports refer to the same commit and that all required checks pass.
+- FIX — Code-Based
+  - No Orchestrator Agent is called.
+  - Rules route code or security failures to Developer, test failures to QA, and acceptance-criteria or contract issues to BA and Architect.
+  - After a fix, rerun affected checks and Stage 3.6.
+  - After three attempts on the same issue, mark the workflow BLOCKED for a human decision.
+- Human Approval
+  - A person reviews the product after Gate G passes.
+  - If acceptance criteria or contracts change, create a new version and rerun affected checks.
