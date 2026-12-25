@@ -1,98 +1,129 @@
-User Stories: UserOrg Module
+UserOrg Module: MVP User Stories
+1. Overview
 
-Goal: Manage accounts, departments (orgs), permissions and usage quotas.
+Purpose: This document defines the MVP scope of the UserOrg module, which manages user accounts, departments, role-based permissions and usage quotas.
 
-Roles: Operator, ADMIN, MEMBER, REVIEWER. "Department member" means anyone in the department, whatever their role.
+Assumptions
 
-1. Accounts
+The system is used internally only.
+Each user belongs to exactly one department.
 
-US1.1 Log in (Must, needs changes)
-As a user, I want to log in with my email and password, so that I can work in my department.
+Roles
 
-Valid credentials give access with the correct role.
-A wrong email and a wrong password show the same message.
-Repeated failed attempts are temporarily blocked.
+Operator: Provisions departments through an administrative script. This is not an application role.
+ADMIN: Manages members, roles and quotas within their own department.
+REVIEWER: Has MEMBER permissions and may approve jobs in the Project module.
+MEMBER: Views department and quota information and manages their own password.
+2. User Stories
+2.1 Accounts
 
-US1.2 Set my own password (Must, new)
-As a user, I want to set my own password, so that whoever created my account does not know it.
+US1.1 Log in
+As a user, I want to log in with my email and password, so that I can access my department.
 
-A temporary password must be changed at first login.
-The new password has at least 8 characters.
-The old password stops working after the change.
+Acceptance criteria:
 
-US1.3 Log out (Must, new)
-As a user, I want to log out, so that others on a shared computer cannot use my account.
+Valid credentials grant access with the user's assigned role.
+An unknown email and an incorrect password return the same error message.
+Login is temporarily blocked after repeated failed attempts.
+A user who does not belong to a department is denied access.
 
-The old session loses admin access immediately, and all other access within 15 minutes.
-Sessions on other devices are not affected.
+US1.2 Change password
+As a user, I want to change my password, so that only I know my credentials.
 
-US1.4 Reset a member's password (Should, new)
-As an ADMIN, I want to issue a temporary password to a member who forgot theirs, so that they can continue working.
+Acceptance criteria:
 
-It only works for members of the ADMIN's own department.
-The member must change the password at next login.
-2. Departments and members
+The correct current password is required.
+The new password must contain at least 8 characters.
+After the change, the previous password can no longer be used to log in.
+2.2 Departments and Members
 
-US2.1 Create a department (Must, needs changes)
+US2.1 Create a department
 As an operator, I want to create a department with its first ADMIN, so that the department can manage itself.
 
-The department, ADMIN and default quota are created together, or nothing is saved.
-A duplicate email is rejected.
-Only operators can create departments.
+Acceptance criteria:
 
-US2.2 Create a member account (Must, needs changes)
-As an ADMIN, I want to create an account with a role, so that a new member can start working.
+The department, its first ADMIN and the default quota are created together. If any step fails, no data is saved.
+An email address that is already in use is rejected.
+Public registration is disabled.
 
-The new member receives a temporary password.
-An email that belongs to another department is rejected without revealing any details.
+US2.2 Create a member account
+As an ADMIN, I want to create an account with an assigned role, so that a new member can start working.
 
-US2.3 Change a member's role (Must, needs changes)
-As an ADMIN, I want to change a member's role, so that their permissions match their work.
+Acceptance criteria:
 
-The department always keeps at least one ADMIN, even with simultaneous requests.
-A demoted ADMIN loses admin access immediately.
+An ADMIN can create accounts only within their own department.
+An email address that is already in use is rejected without disclosing the associated department.
 
-US2.4 Remove a member (Must, needs changes)
-As an ADMIN, I want to remove a member, so that people who have left can no longer access our data.
+US2.3 Change a member's role
+As an ADMIN, I want to change a member's role, so that their permissions match their responsibilities.
 
-The last ADMIN cannot be removed.
-The removed member loses admin access immediately, and all other access within 15 minutes.
-Their GitHub and Atlassian connections are disconnected.
+Acceptance criteria:
 
-US2.5 View my department (Must, done)
-As a department member, I want to see my department and its members, so that I know who to contact.
+The department retains at least one ADMIN at all times, including when requests are processed concurrently.
+A demoted ADMIN loses administrative access immediately.
 
-Names, emails and roles are shown.
-Other departments are not accessible.
-3. Quotas
+US2.4 Remove a member
+As an ADMIN, I want to remove a member, so that former members can no longer access department data.
 
-US3.1 View the quota (Must, done)
-As a department member, I want to view our quota, so that I know our job limits.
+Acceptance criteria:
 
-The maximum concurrent jobs and monthly jobs are shown.
+The last ADMIN of a department cannot be removed.
+A removed ADMIN loses administrative access immediately and cannot restore their own membership.
+The removed member's GitHub and Atlassian connections are disconnected.
+Any remaining non-administrative access ends when the current token expires (see AR-1).
 
-US3.2 Set a department quota (Must, needs changes)
-As an operator, I want to set a quota for each department, so that resources are shared fairly.
+US2.5 View department members
+As a department member, I want to view the members of my department, so that I know whom to contact.
 
-If a value is missing, the update is rejected and the current quota is kept.
-ADMINs cannot increase their own quota.
-Running jobs are not stopped.
-4. Audit
+Acceptance criteria:
 
-US4.1 View the change log (Should, new)
-As an ADMIN, I want to see who changed members, roles or quotas, so that I can investigate incidents.
+The name, email address and role of each member are displayed.
+Password data is never returned.
+Information about other departments is not accessible.
+2.3 Quotas
 
-Each entry shows who made the change, the old and new values, and the time.
-Passwords and tokens are never logged.
-General rules
-Users who are not logged in or lack permission are denied access.
-Data from other departments is always reported as not found.
-Out of scope for MVP
-Personal profile
-Email invitations
-Membership in multiple departments
-GPU usage reporting
-Open decisions
-Should operators set quotas instead of ADMINs?
-Should token lifetime be reduced from 8 hours to a maximum of 15 minutes?
-Should public sign-up be removed and an operator role added?
+US3.1 View the department quota
+As a department member, I want to view the department quota, so that I understand the applicable job limits.
+
+Acceptance criteria:
+
+The concurrent job limit and the monthly job limit are displayed.
+
+US3.2 Update the department quota
+As an ADMIN, I want to update the department quota, so that it reflects the department's workload.
+
+Acceptance criteria:
+
+Requests with missing or negative values are rejected, and the existing quota remains unchanged.
+An ADMIN can update only the quota of their own department.
+3. Implementation Notes
+
+The following requirements are mandatory.
+
+IN-1 Server-side authorization: Permissions must be verified on the server for every request. Authorization logic should be centralized.
+IN-2 Current role verification: Administrative operations must verify the user's current role in the database and must not rely solely on token claims.
+IN-3 ADMIN retention: Role changes and member removals must use a database transaction with appropriate locking. Concurrent requests must be covered by automated tests.
+IN-4 Department isolation: The department must be derived from the authenticated token, never from client input. All queries must be scoped to that department and tested with at least two departments.
+IN-5 Credential protection: Passwords must be stored as secure hashes. Passwords and tokens must never be logged.
+IN-6 Configuration: Token lifetime and default quotas must be configurable.
+4. Accepted Risks for MVP
+
+Status: Proposed, pending team approval.
+
+AR-1 Residual access after member removal
+
+Description: A removed member may retain non-administrative access for up to 8 hours, until the token expires.
+Rationale: The system is internal, and administrative access is revoked immediately. Full session revocation requires changes to other modules.
+Revisit when: The system is made available to external users.
+
+AR-2 Active sessions after a password change
+
+Description: Existing sessions remain valid until their tokens expire.
+Rationale: The previous password cannot be used to start a new session. This risk shares the same technical dependency as AR-1.
+Revisit when: Session revocation is implemented.
+
+AR-3 No upper limit on department quotas
+
+Description: An ADMIN can increase their department's quota without a system-defined maximum.
+Rationale: ADMINs are trusted internal users, and the current project design allows them to manage quotas.
+Revisit when: Departments begin to compete for shared resources.
